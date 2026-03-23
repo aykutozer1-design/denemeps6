@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Tavla</title>
+<style>
+body{font-family:Arial;margin:20px}
+table,th,td{border:1px solid #000;border-collapse:collapse;padding:5px;text-align:center}
+select{width:100px}
+.kral{background:gold}
+.prenses{background:pink}
+.duble{background:purple;color:#fff}
+</style>
+</head>
+<body>
+
+<table>
+<tr><th>Parti</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>
+
+<tr><td>1</td>
+<td><select id="p1_1"></select></td>
+<td><select id="p1_2"></select></td>
+<td><select id="p1_3"></select></td>
+<td><select id="p1_4"></select></td></tr>
+
+<tr><td>2</td>
+<td><select id="p2_1"></select></td>
+<td><select id="p2_2"></select></td>
+<td><select id="p2_3"></select></td>
+<td><select id="p2_4"></select></td></tr>
+
+<tr><td>3</td>
+<td><select id="p3_1"></select></td>
+<td><select id="p3_2"></select></td>
+<td><select id="p3_3"></select></td>
+<td><select id="p3_4"></select></td></tr>
+</table>
+
+<br>
+<button onclick="hesapla()">Hesapla</button>
+
+<table id="tablo"></table>
+
+<script>
+
+const oyuncular=[
+{isim:"Aykut",puan:0,prenses:false,unvan:"",sure:0},
+{isim:"Cihan",puan:0,prenses:false,unvan:"",sure:0},
+{isim:"Eser",puan:0,prenses:false,unvan:"",sure:0},
+{isim:"Mehmet",puan:0,prenses:false,unvan:"",sure:0},
+{isim:"Güngör",puan:0,prenses:false,unvan:"",sure:0},
+{isim:"Ömer",puan:0,prenses:false,unvan:"",sure:0}
+];
+
+// dropdown
+oyuncular.forEach(o=>{
+for(let i=1;i<=3;i++){
+for(let j=1;j<=4;j++){
+let s=document.getElementById(`p${i}_${j}`);
+let op=document.createElement("option");
+op.value=o.isim;op.text=o.isim;
+s.add(op);
+}}});
+
+function hesapla(){
+
+const partiler=[];
+for(let i=1;i<=3;i++){
+partiler.push({
+b:document.getElementById(`p${i}_1`).value,
+i:document.getElementById(`p${i}_2`).value,
+u:document.getElementById(`p${i}_3`).value,
+d:document.getElementById(`p${i}_4`).value
+});
+}
+
+// MASA
+const masa=new Set();
+partiler.forEach(p=>Object.values(p).forEach(x=>masa.add(x)));
+
+// BU OYUNDA PRENSES
+let buOyunPrenses=[];
+
+// RESET UNVAN
+oyuncular.forEach(o=>o.unvan="");
+
+// TESPİT
+oyuncular.forEach(o=>{
+
+let s=partiler.map(p=>{
+if(p.b===o.isim) return 1;
+if(p.i===o.isim) return 2;
+if(p.u===o.isim) return 3;
+if(p.d===o.isim) return 4;
+});
+
+// KRAL (geçici)
+if(s.every(x=>x==1)){
+o.unvan="KRAL";
+}
+
+// PRENSES (bu oyun)
+if(s.every(x=>x>=3)){
+buOyunPrenses.push(o.isim);
+}
+
+});
+
+// --- KURTARMA ---
+// önce kurtarma yapılır
+oyuncular.forEach(o=>{
+
+if(!o.prenses) return; // geçmiş yok
+
+if(!masa.has(o.isim)) return; // masada değil
+
+// bu oyunda prensesse kurtulamaz
+if(buOyunPrenses.includes(o.isim)) return;
+
+// masada başka prenses var mı
+let varMi=buOyunPrenses.some(x=>x!==o.isim);
+
+if(varMi){
+o.prenses=false; // kurtuldu
+}
+
+});
+
+// --- YENİ PRENSES / DUBLE ---
+oyuncular.forEach(o=>{
+
+if(!buOyunPrenses.includes(o.isim)) return;
+
+if(o.prenses){
+o.unvan="DUBLE PRENSES";
+}else{
+o.unvan="PRENSES";
+}
+
+o.prenses=true;
+
+});
+
+// --- SÜRE ---
+oyuncular.forEach(o=>{
+if(o.prenses) o.sure=0;
+else o.sure++;
+});
+
+goster();
+}
+
+function goster(){
+
+let t=document.getElementById("tablo");
+t.innerHTML="<tr><th>Oyuncu</th><th>Ünvan</th></tr>";
+
+oyuncular.forEach(o=>{
+let tr=document.createElement("tr");
+
+tr.innerHTML=`<td>${o.isim}</td><td>${o.unvan}</td>`;
+
+if(o.unvan=="KRAL") tr.className="kral";
+if(o.unvan=="PRENSES") tr.className="prenses";
+if(o.unvan=="DUBLE PRENSES") tr.className="duble";
+
+t.appendChild(tr);
+});
+}
+
+</script>
+</body>
+</html>
